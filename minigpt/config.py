@@ -27,6 +27,13 @@ class Config:
     n_head: int = 8
     n_layer: int = 8
     dropout: float = 0.1
+    # architecture options; the defaults reproduce the notebook model exactly
+    norm: str = "layernorm"                  # layernorm | rmsnorm
+    pos: str = "learned"                     # learned | rope
+    mlp: str = "gelu"                        # gelu | swiglu
+    n_kv_head: Optional[int] = None          # None = n_head (MHA); fewer = grouped-query attention
+    rope_base: float = 10000.0
+    norm_eps: float = 1e-6                   # RMSNorm only (LayerNorm keeps torch's 1e-5, as in the notebook)
 
     # ---- training ----
     batch_size: int = 32
@@ -65,6 +72,18 @@ class Config:
     stop_at_step: Optional[int] = None       # save a checkpoint and exit at this step (split sessions)
 
     def __post_init__(self):
+        if self.norm not in ("layernorm", "rmsnorm"):
+            raise ValueError(f"norm must be layernorm or rmsnorm, got {self.norm!r}")
+        if self.pos not in ("learned", "rope"):
+            raise ValueError(f"pos must be learned or rope, got {self.pos!r}")
+        if self.mlp not in ("gelu", "swiglu"):
+            raise ValueError(f"mlp must be gelu or swiglu, got {self.mlp!r}")
+        if self.n_embd % self.n_head:
+            raise ValueError("n_embd must be divisible by n_head")
+        if self.n_head % self.kv_heads:
+            raise ValueError("n_head must be divisible by n_kv_head")
+        if self.pos == "rope" and (self.n_embd // self.n_head) % 2:
+            raise ValueError("RoPE needs an even head dimension")
         if self.micro_batch is not None:
             if self.batch_size % self.micro_batch:
                 raise ValueError("micro_batch must divide batch_size")
@@ -75,6 +94,14 @@ class Config:
             self.micro_batch = None          # canonical form: grad_accum only
         if self.batch_size % self.grad_accum:
             raise ValueError("grad_accum must divide batch_size")
+
+    @property
+    def kv_heads(self) -> int:
+        return self.n_head if self.n_kv_head is None else self.n_kv_head
+
+    @property
+    def head_dim(self) -> int:
+        return self.n_embd // self.n_head
 
     @property
     def micro_batch_size(self) -> int:

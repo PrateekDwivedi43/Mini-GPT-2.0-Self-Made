@@ -71,3 +71,34 @@ Choices made where the upgrade brief did not specify behaviour. Newest phase at 
   every tenth of the train stream, while the official validation split matches train (3.697).
   This supports "the 2% tail is easier text" as the cause of val < train; the official-val
   evaluation of the trained GPT is the real test.
+
+## Phase 2: Llama-style components
+
+- **RoPE layout.** "Rotate-half" pairing (dimension i with i + d/2, as in GPT-NeoX), not
+  Llama's interleaved pairs; the two are equivalent up to a fixed permutation of head
+  dimensions. Tables are precomputed in fp32 to `block_size` as non-persistent buffers (not in
+  the state dict), and rotation is applied to q and k in fp32, then cast back.
+- **RMSNorm** multiplies by the weight in fp32 before casting back (the brief says "computed in
+  fp32"); Llama multiplies after casting. `norm_eps = 1e-6` applies to RMSNorm only;
+  LayerNorm keeps torch's default 1e-5, as in the notebook.
+- **GQA projection.** The fused `qkv` linear has `(n_head + 2 * n_kv_head) * head_dim` outputs,
+  so at `n_kv_head == n_head` it is exactly the notebook's `3 * n_embd` layer (same state-dict
+  keys and initial weights). Query head h uses KV head `h // (n_head / n_kv_head)`, which is
+  what both `enable_gqa=True` and `repeat_interleave` do; a test checks the two paths agree.
+- **GQA is not parameter-matched.** `n_kv_head = 2` removes 3,145,728 parameters at d=512
+  (51,045,888 -> 47,900,160 total, -6.2%). The brief asks for GQA as a single change, so A4 and
+  A5 have fewer parameters than A0, and a loss increase from GQA cannot be separated from the
+  capacity it removes. The ablation table lists total parameters next to every result.
+- **SwiGLU** hidden = `ceil(8d/3)` rounded up to a multiple of 32 (1376 at d=512): MLP
+  parameters 2,113,536 vs 2,097,152 for GELU (+0.78%), +131,072 for the whole model.
+- **Ablation seeds:** 1337 and 2024 for every run, plus 42 for A0. Third seed value chosen
+  arbitrarily before any run.
+- **Significance rule (decided before any run).** For each variant, mean and half-range
+  (max - min) / 2 of the final fixed-window val loss over its seeds. A change is called
+  better/worse only if |mean - mean_A0| > half-range_A0 + half-range_variant, i.e. the
+  mean +/- half-range intervals do not overlap; otherwise "inconclusive". With two or three seeds
+  this is a weak test; the report says so.
+- **A0 runs the baseline architecture on the compressed budget** (3,000 steps, warmup 100),
+  so A0 is not the 8,000-step baseline; the 8,000-step comparison is baseline vs
+  `configs/llama_style.yaml`.
+- **Eval interval on the compressed budget** is 300 steps (11 curve points).

@@ -43,3 +43,16 @@ python -m minigpt.train --config configs/baseline.yaml --set out_dir=/content/dr
 | # | Status | Command | Estimate |
 |---|---|---|---|
 | 2.2 | pending | `python scripts/bench_compile.py --config configs/baseline.yaml` | ~5 min |
+
+## 3. Ablation (GPU, compressed budget: 3,000 steps)
+
+`scripts/run_ablation.py` skips finished runs and resumes interrupted ones, so after a Colab
+disconnect just run the same command again. Add `--set out_dir=/content/drive/MyDrive/minigpt_runs`
+to keep checkpoints on Drive. `--dry_run` prints each run's parameter counts and status.
+
+| # | Status | Command | Estimate |
+|---|---|---|---|
+| 3.1 | pending | `python scripts/run_ablation.py --runs A0` (seeds 1337, 2024, 42) | ~16 min x 3 |
+| 3.2 | pending | `python scripts/run_ablation.py --runs A1 A2 A3 A4 A5` (seeds 1337, 2024) | ~16 min x 10 |
+| 3.3 | pending | `python -m minigpt.train --config configs/llama_style.yaml` (A5, 8,000 steps) | ~45 min |
+| 3.4 | optional | `python scripts/run_ablation.py --runs A6 L1 L2 L3 L4` | ~16 min x 10 |

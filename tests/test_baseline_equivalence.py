@@ -32,11 +32,12 @@ def test_baseline_yaml_equals_defaults():
 
 @pytest.mark.parametrize("seed", [0, 1337])
 def test_model_matches_notebook(seed):
+    """Explicit baseline flags (norm=layernorm, pos=learned, mlp=gelu, n_kv_head=n_head)."""
     ns = legacy_namespace(**TINY_HP)
     torch.manual_seed(seed)
     ref = ns["GPT"]()
     torch.manual_seed(seed)
-    new = GPT(Config(**TINY_HP))
+    new = GPT(Config(**TINY_HP, norm="layernorm", pos="learned", mlp="gelu", n_kv_head=TINY_HP["n_head"]))
     sd_ref, sd_new = ref.state_dict(), new.state_dict()
     assert sd_ref.keys() == sd_new.keys()
     for k in sd_ref:

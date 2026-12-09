@@ -1,0 +1,23 @@
+# Compressed budget shared by every ablation run (A0-A6); scripts/run_ablation.py
+# sets the architecture flags, seed and run_name. Data, schedule shape, batch and
+# evaluation windows are identical across runs.
+data_dir: data/tinystories_gpt2
+vocab_size: 50257
+block_size: 256
+n_embd: 512
+n_head: 8
+n_layer: 8
+dropout: 0.1
+batch_size: 32
+max_iters: 3000
+warmup_iters: 100
+min_lr_frac: 0.1
+learning_rate: 5.0e-4
+eval_interval: 300
+weight_decay: 0.1
+grad_clip: 1.0
+# baseline architecture; run_ablation.py changes one flag at a time
+norm: layernorm
+pos: learned
+mlp: gelu
+n_kv_head: 8
