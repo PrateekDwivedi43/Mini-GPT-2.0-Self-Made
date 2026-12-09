@@ -102,3 +102,30 @@ Choices made where the upgrade brief did not specify behaviour. Newest phase at 
   so A0 is not the 8,000-step baseline; the 8,000-step comparison is baseline vs
   `configs/llama_style.yaml`.
 - **Eval interval on the compressed budget** is 300 steps (11 curve points).
+
+## Phase 3: KV cache
+
+- **Length policy: stop, do not slide.** `generate()` raises `ValueError` if the prompt is
+  longer than `block_size`, and otherwise clamps `max_new_tokens` so the sequence never exceeds
+  `block_size` (256) tokens. `GPT.forward` itself raises if `start_pos + T > block_size`. The
+  notebook's `complete(..., max_new_tokens=300)` slid a 256-token window instead; a cache with
+  absolute positions cannot slide without recomputing everything, and the training data never
+  had positions beyond 255 anyway.
+- **Masking with a cache.** Prefill from position 0 uses `is_causal=True`; one-token decode
+  uses no mask (the new query may see every cached key); a multi-token chunk after a cached
+  prefix uses an explicit boolean mask (query i sees keys <= start_pos + i), because SDPA's
+  `is_causal` aligns the mask to the top-left corner when query and key lengths differ.
+- **Batched stopping.** With `eot` set, a finished row keeps emitting `eot` and generation
+  stops when every row has finished; for batch 1 this is the notebook's behaviour. (The
+  notebook's `nxt.item() == eot` only worked for batch 1.)
+- **Same seed, same ids.** Cached and uncached generation share `sample_next`, so they make the
+  same sequence of `torch.multinomial` calls; tests check identical ids for greedy and seeded
+  sampling for all 24 flag combinations.
+- **Benchmark choices.** Randomly initialised A5-architecture weights by default (speed does
+  not depend on weight values; `--ckpt` uses trained weights), greedy decoding, no stop at
+  end-of-text so every cell generates up to the 256-token limit. fp16 autocast and an fp16
+  cache on CUDA, fp32 on CPU. "Prefill" for the uncached mode is the first full forward over the
+  prompt. "Decode tokens/s" = batch x decode steps / decode time, where a decode step is one
+  forward pass plus argmax after the prefill; per-token latency p50/p95 are over the decode
+  steps of one generation (median over repeats). Synchronising every step to time it adds a
+  little overhead to both modes equally. Peak GPU memory includes the weights.

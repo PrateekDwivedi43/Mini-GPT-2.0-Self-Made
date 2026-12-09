@@ -56,3 +56,12 @@ to keep checkpoints on Drive. `--dry_run` prints each run's parameter counts and
 | 3.2 | pending | `python scripts/run_ablation.py --runs A1 A2 A3 A4 A5` (seeds 1337, 2024) | ~16 min x 10 |
 | 3.3 | pending | `python -m minigpt.train --config configs/llama_style.yaml` (A5, 8,000 steps) | ~45 min |
 | 3.4 | optional | `python scripts/run_ablation.py --runs A6 L1 L2 L3 L4` | ~16 min x 10 |
+
+## 4. KV-cache benchmark (GPU)
+
+| # | Status | Command | Estimate |
+|---|---|---|---|
+| 4.1 | pending | `python scripts/bench_generate.py` (writes `results/bench_generate.json`) | a few minutes |
+| 4.2 | optional | `python scripts/bench_generate.py --ckpt runs/llama_style_8000_seed1337/final.pt --kv_heads 2 --out results/bench_generate_trained.json` | a few minutes |
+
+Try a trained model: `python -m minigpt.generate --ckpt runs/llama_style_8000_seed1337/final.pt --prompt "Once upon a time"`.
