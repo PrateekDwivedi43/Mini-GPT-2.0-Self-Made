@@ -11,9 +11,10 @@
     "utf8_bytes": 106746018
   },
   "timings": {
-    "load_seconds": 66.65642952919006,
-    "train_seconds": 46.584423542022705,
-    "encode_seconds_5000_stories": 2.1175036430358887
+    "load_seconds": 62.84231948852539,
+    "train_seconds": 36.679428577423096,
+    "profiled": false,
+    "encode_seconds_5000_stories": 2.0512003898620605
   },
   "bytes_per_token_first_5000_train_stories": 4.14078345320255,
   "longest_tokens": [
@@ -32,22 +33,5 @@
     "platform": "Windows-10-10.0.26300-SP0",
     "python": "3.11.9",
     "cpu_count": 4
-  },
-  "profile_top": [
-    "train (bpe.py:71): 46.53s cumulative",
-    "<method 'findall' of '_regex.Pattern' objects> (~:0): 29.47s cumulative",
-    "update (__init__.py:660): 7.22s cumulative",
-    "<built-in method _collections._count_elements> (~:0): 6.30s cumulative",
-    "_merge_word (bpe.py:29): 1.46s cumulative",
-    "<built-in method _heapq.heappop> (~:0): 1.14s cumulative",
-    "<method 'add' of 'set' objects> (~:0): 0.59s cumulative",
-    "<built-in method builtins.isinstance> (~:0): 0.54s cumulative",
-    "__instancecheck__ (<frozen abc>:117): 0.28s cumulative",
-    "<built-in method builtins.len> (~:0): 0.23s cumulative",
-    "<method 'append' of 'list' objects> (~:0): 0.20s cumulative",
-    "<built-in method _abc._abc_instancecheck> (~:0): 0.18s cumulative",
-    "<method 'get' of 'dict' objects> (~:0): 0.17s cumulative",
-    "<method 'split' of 'str' objects> (~:0): 0.17s cumulative",
-    "<built-in method _heapq.heappush> (~:0): 0.13s cumulative"
-  ]
+  }
 }

@@ -33,6 +33,22 @@
       "non_embedding": 25183232,
       "embedding": 25862656
     },
+    "bpe8k": {
+      "run_name": "bpe8k_8000_seed1337",
+      "n_layer": 8,
+      "n_embd": 512,
+      "n_head": 8,
+      "n_kv_head": 2,
+      "vocab_size": 8192,
+      "norm": "rmsnorm",
+      "pos": "rope",
+      "mlp": "swiglu",
+      "mlp_hidden": 1376,
+      "mlp_params_per_layer": 2113536,
+      "total": 26354176,
+      "non_embedding": 22159872,
+      "embedding": 4194304
+    },
     "data_scale_10pct": {
       "run_name": "data_scale_10pct_8000_seed1337",
       "n_layer": 8,

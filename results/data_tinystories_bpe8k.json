@@ -1,0 +1,26 @@
+{
+  "kind": "data",
+  "seconds": 234.1,
+  "tokenizer": "tokenizers/bpe8k.json",
+  "vocab_size": 8192,
+  "eot_token": 8191,
+  "dtype": "uint16",
+  "dataset": "roneneldan/TinyStories",
+  "dataset_revision_requested": "main",
+  "dataset_sha": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+  "n_stories": 300000,
+  "val_frac": 0.02,
+  "tokens_total": 66679608,
+  "tokens_train": 65346015,
+  "tokens_val": 1333593,
+  "train_source_utf8_bytes": 271519422,
+  "val_official_stories": 21990,
+  "val_official_tokens": 4691388,
+  "val_official_utf8_bytes": 19218350,
+  "val_official_layout": "[eot] + story + [eot] + story + [eot] ...; bytes count story text only",
+  "sha256": {
+    "train": "65b5e03c26a746fa2c3fb8cd0e3cc2b2bcfc8192bd534957e925bf07e9221fd2",
+    "val": "813c520e1f67c5d62aa47d8d58c5b5b92ed950b91ab75acc24506cb96b29f065",
+    "val_official": "c4a76b640f016dc507527ecdff0e110b0186cd1dd07fcbbfd7be41472b9f7a2f"
+  }
+}

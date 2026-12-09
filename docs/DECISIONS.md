@@ -89,6 +89,11 @@ Choices made where the upgrade brief did not specify behaviour. Newest phase at 
   (51,045,888 -> 47,900,160 total, -6.2%). The brief asks for GQA as a single change, so A4 and
   A5 have fewer parameters than A0, and a loss increase from GQA cannot be separated from the
   capacity it removes. The ablation table lists total parameters next to every result.
+- **GQA speed caveat on a T4.** Following the brief, GQA uses `enable_gqa=True` when torch supports
+  it. Flash attention needs an sm80+ GPU, so on a T4 (sm75) SDPA may serve `enable_gqa` with the math
+  kernel instead of the memory-efficient one. That can make A4/A5 *slower per step* than A0 for reasons
+  unrelated to GQA itself. Losses are unaffected. Compare tokens/s across variants with this in mind;
+  the KV-cache benchmark measures GQA's real benefit (cache size).
 - **SwiGLU** hidden = `ceil(8d/3)` rounded up to a multiple of 32 (1376 at d=512): MLP
   parameters 2,113,536 vs 2,097,152 for GELU (+0.78%), +131,072 for the whole model.
 - **Ablation seeds:** 1337 and 2024 for every run, plus 42 for A0. Third seed value chosen
@@ -150,3 +155,48 @@ Choices made where the upgrade brief did not specify behaviour. Newest phase at 
 - **Parameter counts** for every config and ablation variant are computed by
   `scripts/param_counts.py` on the meta device (`results/param_counts.json`), so they are
   available before any GPU run.
+
+## Phase 5: byte-level BPE tokenizer
+
+- **Token ids.** 0-255 are raw bytes (no GPT-2 byte-to-unicode remapping; that only exists to make
+  vocab files printable), merges are 256..8190, and `<|endoftext|>` is the last id (8191), so the
+  vocabulary is exactly 8,192. Saved as JSON: pattern, merges as id pairs, special tokens.
+- **Tie-breaking** (deterministic): highest pair count wins; among equal counts the smallest
+  `(left_id, right_id)` wins. Overlapping pairs such as "aaa" count twice (standard BPE practice);
+  a merge applies left to right without overlap. A test checks the incremental algorithm against
+  a brute-force reference that recounts every pair before every merge.
+- **Training text.** The first 120,000 train stories (at least 100 MB), all inside `train.bin`'s
+  region, so the tokenizer never sees `val.bin` or the official validation split. Special-token
+  strings are split out before counting, so no merge crosses `<|endoftext|>`.
+- **Encoding** applies merges by rank (lowest first) within each pre-token, with a per-pre-token
+  cache. `prepare_data.py` encodes with one process per CPU core for this tokenizer.
+- **Full round-trip test.** `tests/test_bpe.py` decodes `val.bin` with tiktoken to recover its source
+  text and checks `decode(encode(story)) == story` for every complete story in it. The test needs the
+  local data and the trained tokenizer, so CI skips it; it was run on the dev machine.
+- **Bits-per-byte counting rule** (same for both tokenizers): numerator = NLL of every token of
+  `val_official.bin` after the leading `<|endoftext|>` (story tokens plus one end-of-text per story);
+  denominator = UTF-8 bytes of the story texts only. The end-of-text prediction is included because
+  both models must spend probability on it; the separator has no bytes in the text.
+- **Same steps, different text per step.** The BPE run keeps 8,000 steps x 32 x 256 tokens, as the brief
+  asks. The two tokenizers have different bytes per token (measured in
+  `results/data_tinystories_*.json`), so the runs see different amounts of text and the 256-token context
+  spans a different number of bytes. The comparison therefore mixes tokenizer quality with data exposure
+  and context length, and the report says so.
+- **The local `regex` wheel.** On the Windows dev machine an Application Control policy blocked the
+  newest `regex` wheel's DLL, so `regex==2025.9.18` was installed in `.venv`. `requirements.txt` stays
+  unpinned.
+
+## Phase 6: report and docs
+
+- **The original notebook's numbers get a results file.** `scripts/extract_notebook_results.py`
+  parses the saved outputs of `notebooks/legacy_gpt.ipynb` into `results/legacy_notebook_baseline.json`
+  (rounded as printed). The README's 43.3 min and 1.681 come from there. The notebook does not print the
+  GPU name; "Colab T4" comes from the brief.
+- **Generated README block.** The "Results at a glance" table sits between
+  `<!-- RESULTS:START -->` / `<!-- RESULTS:END -->` markers and is rewritten by `make_report.py`, like
+  every table in `docs/RESULTS.md`.
+- **Figures** use the dataviz skill's reference palette (the first three categorical slots passed the
+  validator in light mode). Two slots are below 3:1 contrast on white, so every figure has direct value
+  labels and RESULTS.md carries the same numbers as tables.
+- **The old sample stories were dropped from the README.** They came from the legacy notebook and are
+  still in its saved outputs.

@@ -68,7 +68,7 @@ def main():
         "vocab_size": tok.n_vocab,
         "n_merges": len(tok.merges),
         "corpus": {"dataset": DATASET, "split": "train", "first_n_stories": len(stories), "utf8_bytes": n_bytes},
-        "timings": {"load_seconds": load_s, "train_seconds": train_s,
+        "timings": {"load_seconds": load_s, "train_seconds": train_s, "profiled": bool(args.profile),
                     "encode_seconds_5000_stories": enc_s},
         "bytes_per_token_first_5000_train_stories": sample_bytes / n_tok,
         "longest_tokens": sorted((tok.vocab[i] for i in range(256, 256 + len(tok.merges))), key=len)[-10:],
