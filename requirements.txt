@@ -1,6 +1,9 @@
 torch>=2.1
 numpy
-matplotlib
-tqdm
 tiktoken
 datasets
+matplotlib
+regex
+tqdm
+pyyaml
+pytest

@@ -2,8 +2,15 @@
 .venv/
 venv/
 __pycache__/
+*.egg-info/
+.pytest_cache/
 
 # notebook / model artifacts
 .ipynb_checkpoints/
 *.pt
 *.pth
+
+# data and run outputs (never commit datasets, token files or checkpoints)
+data/
+runs/
+*.bin
