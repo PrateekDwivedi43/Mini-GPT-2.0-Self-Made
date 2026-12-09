@@ -23,6 +23,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from minigpt.tokenizer import get_tokenizer  # noqa: E402
+from minigpt.tokenizer.bpe import BPETokenizer  # noqa: E402
 
 DATASET = "roneneldan/TinyStories"
 
@@ -35,13 +36,18 @@ def dataset_sha(revision):
         return f"unknown ({type(e).__name__})"
 
 
-def tokenize_stories(enc, stories, chunk=5000, leading_eot=False):
+def tokenize_stories(enc, stories, chunk=5000, leading_eot=False, num_proc=1):
     """Each story is followed by <|endoftext|>; optionally the stream starts with one."""
     from tqdm.auto import tqdm
     eot = enc.eot_token
     parts = [np.array([eot], dtype=np.uint16)] if leading_eot else []
+    parallel = num_proc > 1 and isinstance(enc, BPETokenizer)   # tiktoken is already multithreaded
+    if parallel:
+        chunk = max(chunk, 50_000)          # amortise worker start-up
     for i in tqdm(range(0, len(stories), chunk), desc="Tokenizing"):
-        for toks in enc.encode_ordinary_batch(stories[i:i + chunk]):
+        batch = stories[i:i + chunk]
+        encoded = enc.encode_ordinary_batch(batch, num_proc=num_proc) if parallel else enc.encode_ordinary_batch(batch)
+        for toks in encoded:
             parts.append(np.array(toks + [eot], dtype=np.uint16))
     return np.concatenate(parts)
 
@@ -63,6 +69,7 @@ def main():
     p.add_argument("--val_frac", type=float, default=0.02)
     p.add_argument("--revision", default=None, help="dataset git revision (default: main)")
     p.add_argument("--results_dir", default="results")
+    p.add_argument("--num_proc", type=int, default=os.cpu_count() or 1, help="worker processes (own BPE only)")
     p.add_argument("--max_val_official", type=int, default=None, help="debug: cap official val stories")
     args = p.parse_args()
 
@@ -76,7 +83,7 @@ def main():
     stories = [ex["text"] for ex in ds.take(args.n_stories)]
     print(f"Loaded {len(stories):,} train stories")
     train_bytes = sum(len(s.encode("utf-8")) for s in stories)
-    data = tokenize_stories(enc, stories)
+    data = tokenize_stories(enc, stories, num_proc=args.num_proc)
     del stories
     n = int((1 - args.val_frac) * len(data))
     train, val = data[:n], data[n:]
@@ -85,7 +92,7 @@ def main():
     vstories = [ex["text"] for ex in (vds.take(args.max_val_official) if args.max_val_official else vds)]
     print(f"Loaded {len(vstories):,} official validation stories")
     val_off_bytes = sum(len(s.encode("utf-8")) for s in vstories)
-    val_off = tokenize_stories(enc, vstories, leading_eot=True)
+    val_off = tokenize_stories(enc, vstories, leading_eot=True, num_proc=args.num_proc)
 
     meta = {
         "tokenizer": args.tokenizer,

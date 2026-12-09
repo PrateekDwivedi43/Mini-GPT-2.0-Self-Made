@@ -1,0 +1,26 @@
+# Tokenizer comparison: the final architecture (A5: 8 layers, 512 dims, RMSNorm, RoPE,
+# SwiGLU, GQA kv=2) trained on the same stories tokenised with the repo's own 8,192-token
+# byte-level BPE (tokenizers/bpe8k.json). Same steps, batch, schedule and seed as
+# configs/llama_style.yaml. NOTE: 8,000 steps x 8,192 tokens covers a different amount of
+# text with a different tokenizer; compare the two runs by bits per byte, not loss per token.
+run_name: bpe8k_8000_seed1337
+data_dir: data/tinystories_bpe8k
+vocab_size: 8192
+block_size: 256
+n_layer: 8
+n_embd: 512
+n_head: 8
+n_kv_head: 2
+dropout: 0.1
+batch_size: 32
+max_iters: 8000
+eval_interval: 400
+learning_rate: 5.0e-4
+warmup_iters: 300
+min_lr_frac: 0.1
+weight_decay: 0.1
+grad_clip: 1.0
+seed: 1337
+norm: rmsnorm
+pos: rope
+mlp: swiglu
