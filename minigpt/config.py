@@ -41,13 +41,44 @@ class Config:
     beta1: float = 0.9
     beta2: float = 0.95
     seed: int = 1337
+    grad_accum: int = 1                      # micro_batch = batch_size // grad_accum
+    micro_batch: Optional[int] = None        # alternative to grad_accum; must divide batch_size
+
+    # ---- evaluation (deterministic: same windows for every run) ----
+    eval_seed: int = 4242                    # seeds the fixed eval windows, never the training stream
+    eval_batch_size: int = 32                # windows per eval forward pass (independent of training batch)
+    eval_batches: int = 200                  # final val score: 200 x 32 x 256 = 1.6M tokens
+    eval_batches_interval: int = 40          # curve points every eval_interval: first 40 of the same batches
+    eval_train_batches: int = 40             # fixed train windows scored in eval mode (like-for-like)
+    eval_official: bool = True               # full pass over val_official.bin at the end of the run
 
     # ---- runtime ----
     device: str = "auto"                     # auto | cuda | cpu
     amp: str = "auto"                        # auto (fp16 on cuda) | on | off
+    compile: bool = False                    # torch.compile; falls back to eager on failure
     run_name: str = "baseline"
-    out_dir: str = "runs"                    # checkpoints live in out_dir/run_name
+    out_dir: str = "runs"                    # checkpoints live in out_dir/run_name (may be on Drive)
     results_dir: str = "results"
+    ckpt_interval: int = 500                 # save every N optimizer steps (0 = only on stop/end)
+    keep_ckpts: int = 2                      # how many step checkpoints to keep
+    resume: str = ""                         # "" | auto | path/to/ckpt.pt
+    stop_at_step: Optional[int] = None       # save a checkpoint and exit at this step (split sessions)
+
+    def __post_init__(self):
+        if self.micro_batch is not None:
+            if self.batch_size % self.micro_batch:
+                raise ValueError("micro_batch must divide batch_size")
+            ga = self.batch_size // self.micro_batch
+            if self.grad_accum not in (1, ga):
+                raise ValueError(f"grad_accum={self.grad_accum} conflicts with micro_batch={self.micro_batch}")
+            self.grad_accum = ga
+            self.micro_batch = None          # canonical form: grad_accum only
+        if self.batch_size % self.grad_accum:
+            raise ValueError("grad_accum must divide batch_size")
+
+    @property
+    def micro_batch_size(self) -> int:
+        return self.batch_size // self.grad_accum
 
     # ------------------------------------------------------------------
     def to_dict(self) -> dict:

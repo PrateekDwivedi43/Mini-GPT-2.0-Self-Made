@@ -62,6 +62,7 @@ def main():
     p.add_argument("--n_stories", type=int, default=300_000)
     p.add_argument("--val_frac", type=float, default=0.02)
     p.add_argument("--revision", default=None, help="dataset git revision (default: main)")
+    p.add_argument("--results_dir", default="results")
     p.add_argument("--max_val_official", type=int, default=None, help="debug: cap official val stories")
     args = p.parse_args()
 
@@ -110,6 +111,11 @@ def main():
         meta["sha256"][name] = write_bin(arr, os.path.join(args.out_dir, f"{name}.bin"))
     with open(os.path.join(args.out_dir, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
+    # a copy in results/ so token counts quoted in the docs come from a committed results file
+    os.makedirs(args.results_dir, exist_ok=True)
+    res_path = os.path.join(args.results_dir, f"data_{os.path.basename(os.path.normpath(args.out_dir))}.json")
+    with open(res_path, "w", encoding="utf-8") as f:
+        json.dump({"kind": "data", "seconds": round(time.time() - t0, 1), **meta}, f, indent=2)
     print(f"Vocab size: {enc.n_vocab:,}")
     print(f"Total tokens: {len(data):,} | train {len(train):,} | val {len(val):,} | "
           f"val_official {len(val_off):,} | {time.time() - t0:.0f}s")

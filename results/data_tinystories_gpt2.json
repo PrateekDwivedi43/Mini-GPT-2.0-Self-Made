@@ -1,0 +1,27 @@
+{
+  "kind": "data",
+  "seconds": 200.0,
+  "note": "seconds taken from the console line of this run ('| 200s'); meta copied from data/tinystories_gpt2/meta.json",
+  "tokenizer": "gpt2",
+  "vocab_size": 50257,
+  "eot_token": 50256,
+  "dtype": "uint16",
+  "dataset": "roneneldan/TinyStories",
+  "dataset_revision_requested": "main",
+  "dataset_sha": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+  "n_stories": 300000,
+  "val_frac": 0.02,
+  "tokens_total": 67701057,
+  "tokens_train": 66347035,
+  "tokens_val": 1354022,
+  "train_source_utf8_bytes": 271519422,
+  "val_official_stories": 21990,
+  "val_official_tokens": 4765919,
+  "val_official_utf8_bytes": 19218350,
+  "val_official_layout": "[eot] + story + [eot] + story + [eot] ...; bytes count story text only",
+  "sha256": {
+    "train": "2662539f706ca725c74936471722caec3b1799148c2bbef1050e19be7757dfcf",
+    "val": "7641ea3910de462338ca53b6e26c19d9938aa9522df9dec1b4e31d22f5c23c63",
+    "val_official": "4a51961e20e64dbc0a468b96dd61b10c16f9b0ddee74fcd8e55e9af7731311a5"
+  }
+}

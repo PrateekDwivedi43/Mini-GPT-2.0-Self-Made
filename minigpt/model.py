@@ -16,6 +16,7 @@ class CausalSelfAttention(nn.Module):
         self.n_embd, self.n_head, self.dropout = cfg.n_embd, cfg.n_head, cfg.dropout
         self.qkv = nn.Linear(cfg.n_embd, 3 * cfg.n_embd, bias=False)
         self.proj = nn.Linear(cfg.n_embd, cfg.n_embd, bias=False)
+        self.proj.is_residual_proj = True                 # gets the scaled init
         self.resid_drop = nn.Dropout(cfg.dropout)
 
     def forward(self, x):
@@ -40,6 +41,7 @@ class MLP(nn.Module):
             nn.Linear(4 * cfg.n_embd, cfg.n_embd, bias=False),
             nn.Dropout(cfg.dropout),
         )
+        self.net[2].is_residual_proj = True               # gets the scaled init
 
     def forward(self, x):
         return self.net(x)
@@ -72,9 +74,15 @@ class GPT(nn.Module):
         self.lm_head.weight = self.tok_emb.weight          # weight tying
 
         self.apply(self._init_weights)
-        for name, p in self.named_parameters():            # scale residual projections
-            if name.endswith('proj.weight') or name.endswith('net.2.weight'):
-                nn.init.normal_(p, mean=0.0, std=0.02 / math.sqrt(2 * cfg.n_layer))
+        # Scaled init for layers that write into the residual stream. They are marked with
+        # an explicit attribute (not matched by name), so renaming a layer cannot skip it.
+        # Iteration order equals the notebook's named_parameters order, so the RNG stream
+        # and therefore the initial weights are unchanged.
+        for m in self.residual_projections():
+            nn.init.normal_(m.weight, mean=0.0, std=0.02 / math.sqrt(2 * cfg.n_layer))
+
+    def residual_projections(self):
+        return [m for m in self.modules() if getattr(m, "is_residual_proj", False)]
 
     def _init_weights(self, m):
         if isinstance(m, (nn.Linear, nn.Embedding)):

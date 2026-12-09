@@ -25,3 +25,49 @@ Choices made where the upgrade brief did not specify behaviour. Newest phase at 
   first token of the first story is also predicted (needed for a clean bits-per-byte count).
 - **Config system in Phase 0.** The YAML loader and `--set key=value` overrides were added
   together with the dataclass, because `configs/baseline.yaml` is needed to run the baseline.
+
+## Phase 1: training engineering
+
+- **Training batches come from a dedicated generator** (`TrainSampler`, seeded with `seed`),
+  not the global torch RNG. Evaluation and dropout therefore cannot shift the training stream,
+  and resuming is exact. Consequence: the batch sequence differs from the notebook's (whose
+  `estimate_loss` consumed the same global RNG between training steps); the distribution is
+  the same.
+- **One draw per optimizer step.** The sampler draws all 32 sequences, then gradient
+  accumulation splits them, so `grad_accum` never changes the data a step sees.
+- **Evaluation protocol.** Windows are drawn once from `eval_seed = 4242` (independent of the
+  training seed). Final score = 200 batches x 32 windows x 256 tokens (1.64M tokens) of
+  `val.bin`. Curve points every `eval_interval` use the *first 40* of those batches (same cost
+  as the notebook's evaluation, and still identical across runs). A fixed set of 40 x 32 train
+  windows is scored in eval mode at every point, so train and val are compared like for like.
+- **Training loss** is also logged as the running mean of the full-batch losses used for the
+  backward pass since the previous evaluation point. That loss is in train mode (dropout on), so
+  it is expected to sit above the eval-mode train loss.
+- **The notebook-style estimate is kept** (`final_val_legacy`: `eval_iters = 40` random batches
+  per split from a generator seeded with `seed + 999`) only to check the baseline against 1.681.
+- **Official validation pass.** Non-overlapping 256-token windows over all of
+  `val_official.bin`; every token after the leading `<|endoftext|>` is predicted exactly once.
+  The first token of each window has no context from the previous window, so this loss is
+  slightly higher than a sliding-window evaluation would give.
+- **Timing.** `train_seconds` covers optimizer steps only (synchronised at segment boundaries,
+  not every step); `wall_seconds` also includes evaluation and checkpointing. The notebook's
+  43.3 min and 25,246 tokens/s were wall-clock numbers including evaluation, so compare them
+  with `tokens_per_sec_wall`.
+- **Checkpoints.** `runs/<run_name>/ckpt_<step>.pt` every 500 steps (two kept), written to
+  `*.tmp`, fsynced, then `os.replace`d. SIGINT/SIGTERM set a flag; the run saves at the next
+  step boundary and exits with status 130. A second Ctrl-C aborts immediately. `stop_at_step`
+  does the same at a chosen step, for splitting work across Colab sessions. Resuming refuses a
+  checkpoint whose config differs except in run-placement fields (`RESUME_SAFE_KEYS` in
+  `train.py`; `grad_accum` is allowed to change because it does not change the data).
+- **`torch.compile`** is probed with one real training step on a throwaway batch (RNG states
+  restored afterwards) because compilation is lazy; any exception falls back to eager and is
+  recorded under `compile` in the results file. On the Windows dev machine compile fails (no
+  MSVC `cl`), which exercised the fallback path. Tests never enable compile.
+- **Non-embedding parameters** = total unique parameters minus the token embedding (tied with
+  `lm_head`, counted once) minus the learned position embedding when present.
+- **Train/val gap evidence.** `scripts/data_stats.py` fits a bigram model on half of the train
+  blocks and scores held-out text. Result in `results/data_stats_tinystories_gpt2.json`: the
+  val tail is more predictable than held-out train text (3.657 vs 3.697 nats/token) and than
+  every tenth of the train stream, while the official validation split matches train (3.697).
+  This supports "the 2% tail is easier text" as the cause of val < train; the official-val
+  evaluation of the trained GPT is the real test.

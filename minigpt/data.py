@@ -29,12 +29,45 @@ def windows_to_batch(data: np.ndarray, ix, block_size: int):
     return x, y
 
 
+def to_device(x: torch.Tensor, y: torch.Tensor, device: str):
+    if device.startswith("cuda"):
+        return x.pin_memory().to(device, non_blocking=True), y.pin_memory().to(device, non_blocking=True)
+    return x.to(device), y.to(device)
+
+
 def get_batch(data: np.ndarray, batch_size: int, block_size: int, device: str,
               generator: Optional[torch.Generator] = None):
     """Random windows, drawn exactly as in the notebook: torch.randint over
     ``len(data) - block_size - 1`` start offsets."""
     ix = torch.randint(len(data) - block_size - 1, (batch_size,), generator=generator)
     x, y = windows_to_batch(data, ix.tolist(), block_size)
-    if device.startswith("cuda"):
-        return x.pin_memory().to(device, non_blocking=True), y.pin_memory().to(device, non_blocking=True)
-    return x.to(device), y.to(device)
+    return to_device(x, y, device)
+
+
+class TrainSampler:
+    """Random training windows from a dedicated generator.
+
+    The training stream does not share an RNG with evaluation or dropout, so evaluating
+    more or less often, or resuming, never changes which batches the model sees. One call
+    draws the full (effective) batch; gradient accumulation splits it afterwards, so
+    ``grad_accum`` does not change the data either."""
+
+    def __init__(self, data: np.ndarray, block_size: int, seed: int):
+        self.data, self.block_size = data, block_size
+        self.gen = torch.Generator().manual_seed(seed)
+
+    def next(self, batch_size: int, device: str):
+        return get_batch(self.data, batch_size, self.block_size, device, generator=self.gen)
+
+    def state_dict(self) -> dict:
+        return {"generator": self.gen.get_state()}
+
+    def load_state_dict(self, sd: dict) -> None:
+        self.gen.set_state(sd["generator"])
+
+
+def fixed_offsets(n_tokens: int, n_windows: int, block_size: int, seed: int) -> list:
+    """Deterministic window start offsets: same seed and data length -> same windows,
+    on any machine and for any model."""
+    g = torch.Generator().manual_seed(seed)
+    return torch.randint(n_tokens - block_size - 1, (n_windows,), generator=g).tolist()

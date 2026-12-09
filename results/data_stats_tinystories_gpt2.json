@@ -1,0 +1,29 @@
+{
+  "kind": "data_stats",
+  "data_dir": "data/tinystories_gpt2",
+  "model": "interpolated bigram, lambda=0.9, add-one unigram, fit on even 1M-token train blocks",
+  "fit_tokens": 33347035,
+  "cross_entropy_nats_per_token": {
+    "train_heldout_odd_blocks": 3.6965014299653802,
+    "val_tail": 3.6571922862914166,
+    "val_official": 3.697159263698534
+  },
+  "mean_story_tokens": {
+    "train": 225.5267397947564,
+    "val_tail": 232.92998451746087,
+    "val_official": 216.72134054840618
+  },
+  "train_heldout_by_tenth_of_stream": [
+    3.692165797115785,
+    3.719920858503103,
+    3.715989925869228,
+    3.698028163750298,
+    3.697677935986382,
+    3.6789952037753317,
+    3.67169042772305,
+    3.6995450345117673,
+    3.7050198282951268,
+    3.6951877578927297
+  ],
+  "seconds": 42.4
+}
