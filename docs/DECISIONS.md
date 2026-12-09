@@ -200,3 +200,18 @@ Choices made where the upgrade brief did not specify behaviour. Newest phase at 
   labels and RESULTS.md carries the same numbers as tables.
 - **The old sample stories were dropped from the README.** They came from the legacy notebook and are
   still in its saved outputs.
+
+## Phase 7: final checks (dev machine, CPU)
+
+- `pytest`: 140 passed locally. In a fresh clone of the branch, 139 passed and 1 was skipped (the
+  full val-story tokenizer round trip needs the local `data/`, which is not committed).
+- In the fresh clone, `scripts/param_counts.py` and `scripts/make_report.py` reproduce the
+  committed `results/param_counts.json`, `docs/RESULTS.md`, figures and README block exactly
+  (no diff).
+- Every number in the README was checked against `results/*.json`. The ones not stored verbatim
+  are config values (steps, seeds, sizes), credits years, the old README's "~60M" quoted as a
+  correction, and three derived values: bytes per token (bytes / predicted tokens from the data
+  files), the 6.2% GQA parameter reduction (`param_counts.json`) and the 1.6M-token eval set
+  (200 x 32 x 256). `prepare_data.py` now stores bytes per token directly for future runs.
+- CI has not run: the branch has not been pushed. `.github/workflows/ci.yml` runs the same
+  `pytest` on Python 3.10 and 3.11 with CPU torch; only Python 3.11 was tested locally.

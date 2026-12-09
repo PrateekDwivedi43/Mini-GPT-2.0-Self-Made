@@ -111,6 +111,7 @@ def main():
         "val_official_stories": len(vstories),
         "val_official_tokens": int(len(val_off)),
         "val_official_utf8_bytes": int(val_off_bytes),
+        "val_official_bytes_per_token": val_off_bytes / (len(val_off) - 1),   # tokens after the leading eot
         "val_official_layout": "[eot] + story + [eot] + story + [eot] ...; bytes count story text only",
         "sha256": {},
     }

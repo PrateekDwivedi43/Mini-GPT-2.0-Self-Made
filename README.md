@@ -87,7 +87,8 @@ clipping at 1.0, fp16 autocast with GradScaler, gradient accumulation, and resum
   pre-tokens. A test checks it against a brute-force reference. Training the 8,192-token vocabulary on
   106.7 MB of stories took 36.7 s on a 4-core CPU (`results/tokenizer_bpe8k.json`). On the official
   validation stories it averages 4.097 bytes per token, against 4.032 for GPT-2's 50,257-token
-  vocabulary (`results/data_tinystories_bpe8k.json`, `results/data_tinystories_gpt2.json`). A
+  vocabulary (UTF-8 bytes divided by predicted tokens, both stored in `results/data_tinystories_bpe8k.json`
+  and `results/data_tinystories_gpt2.json`). A
   vocabulary trained on TinyStories fits this narrow domain, even though it is six times smaller. Loss
   per token is not comparable across tokenizers, so the trained models are compared by **bits per byte**
   on the same validation stories.
