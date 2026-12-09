@@ -162,6 +162,8 @@ class Trainer:
         if self.meta["vocab_size"] != cfg.vocab_size:
             raise ValueError(f"vocab_size {cfg.vocab_size} != data vocab {self.meta['vocab_size']}")
         self.train_data = load_split(cfg.data_dir, "train")
+        if cfg.train_tokens_frac < 1.0:      # data scaling: only the first fraction of the stream
+            self.train_data = self.train_data[:int(cfg.train_tokens_frac * len(self.train_data))]
         self.val_data = load_split(cfg.data_dir, "val")
 
         self.model = GPT(cfg).to(self.device)   # built on CPU first, as in the notebook
@@ -446,6 +448,7 @@ class Trainer:
                                   "eval_seed": cfg.eval_seed},
             },
             "history": self.history,
+            "train_tokens_available": int(len(self.train_data)),
             "timings": {
                 "train_seconds": self.train_seconds,
                 "wall_seconds": self.wall_seconds,

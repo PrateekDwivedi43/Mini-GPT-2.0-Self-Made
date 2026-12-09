@@ -20,6 +20,7 @@ class Config:
     n_stories: int = 300_000                 # stories used by prepare_data.py
     val_frac: float = 0.02                   # contiguous tail of the token stream
     vocab_size: int = 50_257                 # GPT-2 BPE via tiktoken
+    train_tokens_frac: float = 1.0           # train on the first fraction of train.bin (data scaling)
 
     # ---- model ----
     block_size: int = 256
@@ -84,6 +85,8 @@ class Config:
             raise ValueError("n_head must be divisible by n_kv_head")
         if self.pos == "rope" and (self.n_embd // self.n_head) % 2:
             raise ValueError("RoPE needs an even head dimension")
+        if not 0 < self.train_tokens_frac <= 1:
+            raise ValueError("train_tokens_frac must be in (0, 1]")
         if self.micro_batch is not None:
             if self.batch_size % self.micro_batch:
                 raise ValueError("micro_batch must divide batch_size")

@@ -129,3 +129,24 @@ Choices made where the upgrade brief did not specify behaviour. Newest phase at 
   forward pass plus argmax after the prefill; per-token latency p50/p95 are over the decode
   steps of one generation (median over repeats). Synchronising every step to time it adds a
   little overhead to both modes equally. Peak GPU memory includes the weights.
+
+## Phase 4: scaling study
+
+- **The 8x512 point reuses the A5 full-budget run.** `configs/scale_8x512.yaml` is identical
+  to `configs/llama_style.yaml` (n_kv_head = 8 // 4 = 2) and writes the same results file, so
+  that run is done once. This is the brief's "3 extra sizes".
+- **GQA ratio changes with size.** n_kv_head = max(1, n_head // 4) gives 1 KV head at 2, 4 and
+  6 heads and 2 KV heads at 8 heads, so the smaller models share K/V more aggressively. All
+  sizes keep head dim 64.
+- **Same hyperparameters at every size** (LR 5e-4, warmup 300, 8,000 steps, batch 32 x 256).
+  Nothing is tuned per size, so smaller models may be under- or over-trained relative to their
+  own optimum; this is one reason the fit is not a scaling law.
+- **Fit.** Least squares on log(val loss) = log a + b log(N_non-embedding) (`minigpt/analysis.py`),
+  reported with R^2 in log space. No irreducible-loss term: four points cannot pin down three
+  parameters.
+- **Data scaling (optional)** uses `train_tokens_frac` (the first 10% / 30% of `train.bin`;
+  100% is the A5 run). The fixed train-eval windows of those runs are drawn from the subset
+  they train on; the val windows are the usual ones.
+- **Parameter counts** for every config and ablation variant are computed by
+  `scripts/param_counts.py` on the meta device (`results/param_counts.json`), so they are
+  available before any GPU run.

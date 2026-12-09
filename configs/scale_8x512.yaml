@@ -1,0 +1,25 @@
+# Scaling study: A5 architecture (RMSNorm, RoPE, SwiGLU, GQA), same data, 8,000 steps,
+# batch 32 x 256, same eval windows. (n_layer, n_embd, n_head) = (8, 512, 8),
+# n_kv_head = max(1, n_head // 4) = 2. Head dim 64 at every size.
+# Identical to configs/llama_style.yaml (A5 at 8,000 steps), so it shares that run's results file.
+run_name: llama_style_8000_seed1337
+data_dir: data/tinystories_gpt2
+vocab_size: 50257
+block_size: 256
+n_layer: 8
+n_embd: 512
+n_head: 8
+n_kv_head: 2
+dropout: 0.1
+batch_size: 32
+max_iters: 8000
+eval_interval: 400
+learning_rate: 5.0e-4
+warmup_iters: 300
+min_lr_frac: 0.1
+weight_decay: 0.1
+grad_clip: 1.0
+seed: 1337
+norm: rmsnorm
+pos: rope
+mlp: swiglu

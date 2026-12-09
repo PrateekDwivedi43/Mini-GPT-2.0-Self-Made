@@ -65,3 +65,18 @@ to keep checkpoints on Drive. `--dry_run` prints each run's parameter counts and
 | 4.2 | optional | `python scripts/bench_generate.py --ckpt runs/llama_style_8000_seed1337/final.pt --kv_heads 2 --out results/bench_generate_trained.json` | a few minutes |
 
 Try a trained model: `python -m minigpt.generate --ckpt runs/llama_style_8000_seed1337/final.pt --prompt "Once upon a time"`.
+
+## 5. Scaling study (GPU, A5 architecture, 8,000 steps each)
+
+The 8x512 point is run 3.3 (`configs/llama_style.yaml`); `configs/scale_8x512.yaml` is the
+same config and shares its results file, so do not run it twice.
+
+| # | Status | Command | Estimate |
+|---|---|---|---|
+| 5.1 | pending | `python -m minigpt.train --config configs/scale_2x128.yaml` | ~5 min |
+| 5.2 | pending | `python -m minigpt.train --config configs/scale_4x256.yaml` | ~10 min |
+| 5.3 | pending | `python -m minigpt.train --config configs/scale_6x384.yaml` | ~25 min |
+| 5.4 | optional | `python -m minigpt.train --config configs/data_scale_10pct.yaml` | ~45 min |
+| 5.5 | optional | `python -m minigpt.train --config configs/data_scale_30pct.yaml` | ~45 min |
+
+Parameter counts (no GPU needed): `python scripts/param_counts.py` (done; `results/param_counts.json`).

@@ -1,0 +1,24 @@
+# Optional data scaling: the 8x512 A5 model on the first 30% of the training tokens
+# (8,000 steps, so the model sees that subset several times). 100% = configs/llama_style.yaml.
+run_name: data_scale_30pct_8000_seed1337
+train_tokens_frac: 0.3
+data_dir: data/tinystories_gpt2
+vocab_size: 50257
+block_size: 256
+n_layer: 8
+n_embd: 512
+n_head: 8
+n_kv_head: 2
+dropout: 0.1
+batch_size: 32
+max_iters: 8000
+eval_interval: 400
+learning_rate: 5.0e-4
+warmup_iters: 300
+min_lr_frac: 0.1
+weight_decay: 0.1
+grad_clip: 1.0
+seed: 1337
+norm: rmsnorm
+pos: rope
+mlp: swiglu
