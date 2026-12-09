@@ -1,0 +1,9 @@
+# environments
+.venv/
+venv/
+__pycache__/
+
+# notebook / model artifacts
+.ipynb_checkpoints/
+*.pt
+*.pth
