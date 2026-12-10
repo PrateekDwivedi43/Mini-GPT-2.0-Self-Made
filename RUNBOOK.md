@@ -13,7 +13,7 @@ Status legend: **pending** = not yet executed by anyone; **done** = a results fi
 ## 0. Setup (once per machine / Colab session)
 
 ```bash
-git clone -b upgrade/llama-style https://github.com/Dailydevloper/Mini-GPT-2.0-Self-Made.git
+git clone https://github.com/Dailydevloper/Mini-GPT-2.0-Self-Made.git
 cd Mini-GPT-2.0-Self-Made
 pip install -r requirements.txt
 pytest                                   # CPU tests, ~1-2 min

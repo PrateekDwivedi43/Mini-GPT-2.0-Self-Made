@@ -213,5 +213,6 @@ Choices made where the upgrade brief did not specify behaviour. Newest phase at 
   correction, and three derived values: bytes per token (bytes / predicted tokens from the data
   files), the 6.2% GQA parameter reduction (`param_counts.json`) and the 1.6M-token eval set
   (200 x 32 x 256). `prepare_data.py` now stores bytes per token directly for future runs.
-- CI has not run: the branch has not been pushed. `.github/workflows/ci.yml` runs the same
-  `pytest` on Python 3.10 and 3.11 with CPU torch; only Python 3.11 was tested locally.
+- CI (`.github/workflows/ci.yml`) runs the same `pytest` on Python 3.10 and 3.11 with CPU torch on
+  every push; locally only Python 3.11 was tested. The work was developed on `upgrade/llama-style`
+  (one commit per phase) and then fast-forwarded onto `main`.
