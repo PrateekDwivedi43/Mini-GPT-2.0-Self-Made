@@ -4,31 +4,31 @@
 
 ## Run status
 
-2 of 23 required result files exist. Pending runs are listed with their commands in `RUNBOOK.md`.
+22 of 23 required result files exist. Pending runs are listed with their commands in `RUNBOOK.md`.
 
 | result file (results/*.json) | status |
 | --- | --- |
-| baseline_8000_seed1337 | pending |
-| ablation_A0_seed1337 | pending |
-| ablation_A0_seed2024 | pending |
-| ablation_A0_seed42 | pending |
-| ablation_A1_seed1337 | pending |
-| ablation_A1_seed2024 | pending |
-| ablation_A2_seed1337 | pending |
-| ablation_A2_seed2024 | pending |
-| ablation_A3_seed1337 | pending |
-| ablation_A3_seed2024 | pending |
-| ablation_A4_seed1337 | pending |
-| ablation_A4_seed2024 | pending |
-| ablation_A5_seed1337 | pending |
-| ablation_A5_seed2024 | pending |
-| llama_style_8000_seed1337 | pending |
-| scale_2x128_8000_seed1337 | pending |
-| scale_4x256_8000_seed1337 | pending |
+| baseline_8000_seed1337 | done |
+| ablation_A0_seed1337 | done |
+| ablation_A0_seed2024 | done |
+| ablation_A0_seed42 | done |
+| ablation_A1_seed1337 | done |
+| ablation_A1_seed2024 | done |
+| ablation_A2_seed1337 | done |
+| ablation_A2_seed2024 | done |
+| ablation_A3_seed1337 | done |
+| ablation_A3_seed2024 | done |
+| ablation_A4_seed1337 | done |
+| ablation_A4_seed2024 | done |
+| ablation_A5_seed1337 | done |
+| ablation_A5_seed2024 | done |
+| llama_style_8000_seed1337 | done |
+| scale_2x128_8000_seed1337 | done |
+| scale_4x256_8000_seed1337 | done |
 | scale_6x384_8000_seed1337 | pending |
-| bpe8k_8000_seed1337 | pending |
-| bench_generate | pending |
-| bench_compile | pending |
+| bpe8k_8000_seed1337 | done |
+| bench_generate | done |
+| bench_compile | done |
 | data_tinystories_bpe8k | done |
 | tokenizer_bpe8k | done |
 
@@ -63,23 +63,33 @@ Source: `results/data_stats_tinystories_gpt2.json`
 
 | metric | original notebook | this repo (`configs/baseline.yaml`) |
 | --- | --- | --- |
-| parameters (total) | 51.0M | TBD (run pending) |
-| parameters (non-embedding) | n/a | TBD (run pending) |
-| final train loss, notebook-style (40 random batches) | 1.733 | TBD (run pending) |
-| final val loss, notebook-style (40 random batches) | 1.681 | TBD (run pending) |
-| abs(refactor - notebook) val loss (acceptance: <= 0.05) |  | TBD (run pending) |
-| final val loss, fixed windows (200 x 32 x 256 tokens) | n/a | TBD (run pending) |
-| final train loss, fixed train windows, eval mode | n/a | TBD (run pending) |
-| official validation split, full pass: loss | n/a | TBD (run pending) |
-| official validation split: perplexity | n/a | TBD (run pending) |
-| wall-clock minutes (incl. evaluation) | 43.3 | TBD (run pending) |
-| tokens/s, wall-clock | 25,246 | TBD (run pending) |
-| tokens/s, training steps only | n/a | TBD (run pending) |
-| GPU | Colab T4 (per the upgrade brief; not printed by the notebook) | TBD (run pending) |
+| parameters (total) | 51.0M | 51.05M |
+| parameters (non-embedding) | n/a | 25.18M |
+| final train loss, notebook-style (40 random batches) | 1.733 | 1.744 |
+| final val loss, notebook-style (40 random batches) | 1.681 | 1.679 |
+| abs(refactor - notebook) val loss (acceptance: <= 0.05) |  | 0.002 -> PASS (within 0.05) |
+| final val loss, fixed windows (200 x 32 x 256 tokens) | n/a | 1.6825 |
+| final train loss, fixed train windows, eval mode | n/a | 1.7470 |
+| official validation split, full pass: loss | n/a | 1.7724 |
+| official validation split: perplexity | n/a | 5.88 |
+| wall-clock minutes (incl. evaluation) | 43.3 | 52.1 |
+| tokens/s, wall-clock | 25,246 | 20,976 |
+| tokens/s, training steps only | n/a | 23,118 |
+| GPU | Colab T4 (per the upgrade brief; not printed by the notebook) | Tesla T4 |
 
 Source: `results/legacy_notebook_baseline.json`, `results/baseline_8000_seed1337.json`
 
-Figure `val_curves.png`: TBD (run pending).
+**Train vs val, like for like (all in eval mode):**
+
+| split | loss |
+| --- | --- |
+| train (fixed windows) | 1.7470 |
+| val.bin (fixed windows) | 1.6825 |
+| official validation (full pass) | 1.7724 |
+
+val.bin - train = -0.0645; official val - train = +0.0254. The official-val pass uses non-overlapping windows (the first token of each window has no carried-over context), which raises its loss slightly relative to random windows.
+
+![validation curves](figures/val_curves.png)
 
 ## 3. Architecture ablation (3,000 steps, batch 32 x 256, warmup 100, cosine to 10%)
 
@@ -87,38 +97,93 @@ Metric: final val loss on the fixed 200-batch window set. Half-range = (max - mi
 
 | run | change | total params | val loss mean | half-range | Δ vs A0 | verdict | per seed |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A0 | baseline | 51.05M | TBD (run pending) | TBD (run pending) | n/a | n/a | TBD (run pending) |
-| A1 | +RMSNorm | 51.04M | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) |
-| A2 | +RoPE | 50.91M | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) |
-| A3 | +SwiGLU | 51.18M | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) |
-| A4 | +GQA (kv=2) | 47.90M | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) |
-| A5 | all four | 47.89M | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) |
+| A0 | baseline | 51.05M | 1.9587 | 0.0019 | n/a | n/a | 42: 1.9568, 1337: 1.9586, 2024: 1.9606 |
+| A1 | +RMSNorm | 51.04M | 1.9628 | 0.0009 | 0.0041 | worse | 1337: 1.9619, 2024: 1.9637 |
+| A2 | +RoPE | 50.91M | 1.8980 | 0.0028 | -0.0607 | better | 1337: 1.9007, 2024: 1.8952 |
+| A3 | +SwiGLU | 51.18M | 1.9268 | 0.0012 | -0.0319 | better | 1337: 1.9255, 2024: 1.9280 |
+| A4 | +GQA (kv=2) | 47.90M | 1.9783 | 0.0016 | 0.0196 | worse | 1337: 1.9767, 2024: 1.9799 |
+| A5 | all four | 47.89M | 1.8704 | 0.0034 | -0.0883 | better | 1337: 1.8670, 2024: 1.8737 |
 
 Sources: `results/ablation_<run>_seed<seed>.json`; parameter counts `results/param_counts.json`. GQA (A4, A5) has 6.2% fewer parameters than A0, so its effect is not separable from the capacity it removes.
 
-Figure `ablation.png`: TBD (run pending).
+![ablation results](figures/ablation.png)
 
 ## 4. A5 at the full budget vs the baseline (8,000 steps, seed 1337)
 
 |  | baseline (GPT-2 style) | A5 (RMSNorm + RoPE + SwiGLU + GQA kv=2) |
 | --- | --- | --- |
-| total params | TBD (run pending) | TBD (run pending) |
-| non-embedding params | TBD (run pending) | TBD (run pending) |
-| val loss, fixed windows | TBD (run pending) | TBD (run pending) |
-| official validation loss | TBD (run pending) | TBD (run pending) |
-| val loss, notebook-style | TBD (run pending) | TBD (run pending) |
-| train minutes (steps only) | TBD (run pending) | TBD (run pending) |
-| tokens/s (steps only) | TBD (run pending) | TBD (run pending) |
+| total params | 51.05M | 47.89M |
+| non-embedding params | 25.18M | 22.16M |
+| val loss, fixed windows | 1.6825 | 1.6438 |
+| official validation loss | 1.7724 | 1.7341 |
+| val loss, notebook-style | 1.679 | 1.641 |
+| train minutes (steps only) | 47.2 | 49.7 |
+| tokens/s (steps only) | 23,118 | 21,973 |
 
-Δ val (A5 - baseline) = TBD (run pending). One seed per arm: compare this Δ with the 3,000-step A0 seed half-range in section 3 before reading anything into it.
+Δ val (A5 - baseline) = -0.0387. One seed per arm: compare this Δ with the 3,000-step A0 seed half-range in section 3 before reading anything into it.
 
 Source: `results/baseline_8000_seed1337.json`, `results/llama_style_8000_seed1337.json`
 
 ## 5. KV-cache generation
 
-### GPU
+### GPU (the benchmark the brief asks for)
 
-TBD (run pending): `python scripts/bench_generate.py` (RUNBOOK 4.1).
+| model | batch | prompt | mode | prefill ms | decode tok/s | p50 ms/token | p95 ms/token | peak mem MiB | KV cache MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| MHA (n_kv_head=8) | 1 | 16 | uncached | 15.75 | 77.6 | 11.62 | 17.37 | 355.3 | - |
+| MHA (n_kv_head=8) | 1 | 16 | cached | 16.80 | 88.1 | 11.01 | 14.19 | 311.7 | 4.00 |
+| MHA (n_kv_head=8) | 1 | 128 | uncached | 14.23 | 83.6 | 11.62 | 14.76 | 355.7 | - |
+| MHA (n_kv_head=8) | 1 | 128 | cached | 14.74 | 70.4 | 13.46 | 19.06 | 322.8 | 4.00 |
+| MHA (n_kv_head=8) | 4 | 16 | uncached | 15.91 | 298.1 | 13.00 | 17.12 | 512.5 | - |
+| MHA (n_kv_head=8) | 4 | 16 | cached | 14.84 | 349.9 | 11.20 | 13.11 | 328.5 | 16.00 |
+| MHA (n_kv_head=8) | 4 | 128 | uncached | 16.81 | 282.6 | 14.03 | 16.19 | 512.5 | - |
+| MHA (n_kv_head=8) | 4 | 128 | cached | 19.81 | 293.4 | 12.47 | 19.68 | 373.8 | 16.00 |
+| MHA (n_kv_head=8) | 16 | 16 | uncached | 15.59 | 490.1 | 28.76 | 53.45 | 1,100.4 | - |
+| MHA (n_kv_head=8) | 16 | 16 | cached | 15.70 | 1,288.1 | 11.46 | 17.75 | 396.6 | 64.00 |
+| MHA (n_kv_head=8) | 16 | 128 | uncached | 23.35 | 378.3 | 42.43 | 53.33 | 1,099.8 | - |
+| MHA (n_kv_head=8) | 16 | 128 | cached | 27.34 | 1,216.1 | 11.42 | 18.18 | 571.2 | 64.00 |
+| GQA (n_kv_head=2) | 1 | 16 | uncached | 14.33 | 78.1 | 12.55 | 14.86 | 335.9 | - |
+| GQA (n_kv_head=2) | 1 | 16 | cached | 15.26 | 84.9 | 10.94 | 17.31 | 289.7 | 1.00 |
+| GQA (n_kv_head=2) | 1 | 128 | uncached | 15.10 | 85.2 | 11.37 | 14.41 | 336.4 | - |
+| GQA (n_kv_head=2) | 1 | 128 | cached | 18.57 | 68.6 | 14.81 | 18.30 | 299.7 | 1.00 |
+| GQA (n_kv_head=2) | 4 | 16 | uncached | 14.92 | 303.7 | 12.98 | 15.62 | 489.5 | - |
+| GQA (n_kv_head=2) | 4 | 16 | cached | 14.96 | 337.3 | 11.52 | 14.16 | 297.0 | 4.00 |
+| GQA (n_kv_head=2) | 4 | 128 | uncached | 18.47 | 277.0 | 14.16 | 16.30 | 489.5 | - |
+| GQA (n_kv_head=2) | 4 | 128 | cached | 19.12 | 277.7 | 14.09 | 18.65 | 341.5 | 4.00 |
+| GQA (n_kv_head=2) | 16 | 16 | uncached | 14.82 | 532.7 | 27.51 | 49.13 | 1,079.7 | - |
+| GQA (n_kv_head=2) | 16 | 16 | cached | 15.95 | 1,359.6 | 11.45 | 13.90 | 328.3 | 16.00 |
+| GQA (n_kv_head=2) | 16 | 128 | uncached | 22.49 | 415.8 | 38.71 | 48.29 | 1,079.7 | - |
+| GQA (n_kv_head=2) | 16 | 128 | cached | 23.81 | 1,389.9 | 11.18 | 14.26 | 504.4 | 16.00 |
+
+Cached vs uncached:
+
+| model | batch | prompt | decode tok/s ratio | end-to-end time ratio |
+| --- | --- | --- | --- | --- |
+| MHA (n_kv_head=8) | 1 | 16 | 1.14x | 1.14x |
+| MHA (n_kv_head=8) | 1 | 128 | 0.84x | 0.84x |
+| MHA (n_kv_head=8) | 4 | 16 | 1.17x | 1.17x |
+| MHA (n_kv_head=8) | 4 | 128 | 1.04x | 1.03x |
+| MHA (n_kv_head=8) | 16 | 16 | 2.63x | 2.62x |
+| MHA (n_kv_head=8) | 16 | 128 | 3.21x | 3.17x |
+| GQA (n_kv_head=2) | 1 | 16 | 1.09x | 1.09x |
+| GQA (n_kv_head=2) | 1 | 128 | 0.81x | 0.81x |
+| GQA (n_kv_head=2) | 4 | 16 | 1.11x | 1.11x |
+| GQA (n_kv_head=2) | 4 | 128 | 1.00x | 1.00x |
+| GQA (n_kv_head=2) | 16 | 16 | 2.55x | 2.54x |
+| GQA (n_kv_head=2) | 16 | 128 | 3.34x | 3.31x |
+
+KV-cache size, n_kv_head=8 (MHA) vs n_kv_head=2 (GQA):
+
+| batch | prompt | MHA MiB | GQA MiB | reduction |
+| --- | --- | --- | --- | --- |
+| 1 | 16 | 4.00 | 1.00 | 75.0% |
+| 1 | 128 | 4.00 | 1.00 | 75.0% |
+| 4 | 16 | 16.00 | 4.00 | 75.0% |
+| 4 | 128 | 16.00 | 4.00 | 75.0% |
+| 16 | 16 | 64.00 | 16.00 | 75.0% |
+| 16 | 128 | 64.00 | 16.00 | 75.0% |
+
+Source: `results/bench_generate.json` (Tesla T4, torch 2.14.1+cu130, weights: random init (speed does not depend on weight values)).
 
 ### CPU (development machine, batch 1 only; not representative of GPU speed)
 
@@ -151,7 +216,7 @@ KV-cache size, n_kv_head=8 (MHA) vs n_kv_head=2 (GQA):
 
 Source: `results/bench_generate_cpu.json` (CPU: Windows-10-10.0.26300-SP0, torch 2.15.0+cpu, weights: random init (speed does not depend on weight values)).
 
-Figure `cache.png`: TBD (run pending).
+![KV cache speed and memory (GPU)](figures/cache.png)
 
 ![KV cache speed and memory (CPU)](figures/cache_cpu.png)
 
@@ -159,25 +224,25 @@ Figure `cache.png`: TBD (run pending).
 
 | layers | dims | heads/kv | total params | non-emb params | val loss | official val loss | train min | tokens/s | peak MiB |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2 | 128 | 2/1 | 6.80M | 0.37M | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) |
-| 4 | 256 | 4/1 | 15.69M | 2.82M | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) |
+| 2 | 128 | 2/1 | 6.80M | 0.37M | 2.4163 | 2.4945 | 16.8 | 65,008 | 5,726.4 |
+| 4 | 256 | 4/1 | 15.69M | 2.82M | 1.9124 | 1.9976 | 24.1 | 45,401 | 6,176.1 |
 | 6 | 384 | 6/1 | 28.45M | 9.15M | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) |
-| 8 | 512 | 8/2 | 47.89M | 22.16M | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) |
+| 8 | 512 | 8/2 | 47.89M | 22.16M | 1.6438 | 1.7341 | 49.7 | 21,973 | 7,909.0 |
 
-Power-law fit: TBD (run pending) (needs at least two sizes).
+Least-squares fit over 3 points: val loss = 7.951 x N^(-0.0940), R² (log space) = 0.984, N = non-embedding parameters. Only 3 of 4 sizes have results.
 
 Reading: these are four models trained for one pass over the same 66M tokens with one fixed learning-rate schedule. The fit describes these four points; it is not a compute-optimal scaling law and is not comparable to published scaling exponents. Total parameters are dominated by the 50,257 x d embedding table, which is why the x-axis is non-embedding parameters.
 
 Sources: `results/scale_*_8000_seed1337.json`, `results/llama_style_8000_seed1337.json` (8x512), `results/param_counts.json`.
 
-Figure `scaling.png`: TBD (run pending).
+![scaling plot](figures/scaling.png)
 
 ## 7. Tokenizer: own byte-level BPE vs GPT-2 BPE (A5 architecture, 8,000 steps)
 
 | tokenizer | vocab | bytes/token (official val) | bits per byte | loss per token (not comparable) | total params | non-emb params |
 | --- | --- | --- | --- | --- | --- | --- |
-| GPT-2 BPE (tiktoken) | 50,257 | 4.032 | TBD (run pending) | TBD (run pending) | 47.89M | 22.16M |
-| own byte-level BPE | 8,192 | 4.097 | TBD (run pending) | TBD (run pending) | 26.35M | 22.16M |
+| GPT-2 BPE (tiktoken) | 50,257 | 4.032 | 0.6204 | 1.7341 | 47.89M | 22.16M |
+| own byte-level BPE | 8,192 | 4.097 | 0.6175 | 1.7533 | 26.35M | 22.16M |
 
 Counting rule for bits per byte (same for both): numerator = summed NLL (nats) of every token of `val_official.bin` after the leading `<|endoftext|>`, i.e. every story token plus the end-of-text after each story; denominator = ln 2 x UTF-8 bytes of the 21,990 story texts (separators not counted). Both runs take 8,000 steps of 32 x 256 tokens, which is a different amount of text per step for the two tokenizers, and the smaller vocabulary changes the output softmax: treat any difference as indicative.
 
@@ -196,9 +261,14 @@ Tokenizer training:
 
 Source: `results/tokenizer_bpe8k.json`
 
-## 8. torch.compile
+## 8. torch.compile (training throughput, baseline config)
 
-TBD (run pending): `python scripts/bench_compile.py --config configs/baseline.yaml` (RUNBOOK 2.2).
+| mode | ran | tokens/s | ms/step | peak MiB |
+| --- | --- | --- | --- | --- |
+| eager | yes | 24,056 | 340.5 | 7,462.8 |
+| compile | yes | 32,996 | 248.3 | 4,334.5 |
+
+Speed-up: 1.37x. Source: `results/bench_compile.json`
 
 ## 9. Optional runs
 

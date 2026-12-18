@@ -1,7 +1,6 @@
 {
   "kind": "data",
-  "seconds": 200.0,
-  "note": "seconds taken from the console line of this run ('| 200s'); meta copied from data/tinystories_gpt2/meta.json",
+  "seconds": 81.5,
   "tokenizer": "gpt2",
   "vocab_size": 50257,
   "eot_token": 50256,
@@ -18,6 +17,7 @@
   "val_official_stories": 21990,
   "val_official_tokens": 4765919,
   "val_official_utf8_bytes": 19218350,
+  "val_official_bytes_per_token": 4.03245502755188,
   "val_official_layout": "[eot] + story + [eot] + story + [eot] ...; bytes count story text only",
   "sha256": {
     "train": "2662539f706ca725c74936471722caec3b1799148c2bbef1050e19be7757dfcf",

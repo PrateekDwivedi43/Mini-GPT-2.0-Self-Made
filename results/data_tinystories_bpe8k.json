@@ -1,6 +1,6 @@
 {
   "kind": "data",
-  "seconds": 234.1,
+  "seconds": 103.8,
   "tokenizer": "tokenizers/bpe8k.json",
   "vocab_size": 8192,
   "eot_token": 8191,
@@ -17,6 +17,7 @@
   "val_official_stories": 21990,
   "val_official_tokens": 4691388,
   "val_official_utf8_bytes": 19218350,
+  "val_official_bytes_per_token": 4.096517724928683,
   "val_official_layout": "[eot] + story + [eot] + story + [eot] ...; bytes count story text only",
   "sha256": {
     "train": "65b5e03c26a746fa2c3fb8cd0e3cc2b2bcfc8192bd534957e925bf07e9221fd2",

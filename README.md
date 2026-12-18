@@ -30,14 +30,14 @@ commands are in [`RUNBOOK.md`](RUNBOOK.md).
 | training tokens (GPT-2 BPE, first 300k stories) | 66,347,035 | `data_tinystories_gpt2.json` |
 | original notebook: val loss (40 random batches) | 1.681 | `legacy_notebook_baseline.json` |
 | original notebook: wall-clock training time | 43.3 min | `legacy_notebook_baseline.json` |
-| refactored baseline: val loss, notebook-style | TBD (run pending) | `baseline_8000_seed1337.json` |
-| baseline: val loss, fixed 1.6M-token windows | TBD (run pending) | `baseline_8000_seed1337.json` |
-| baseline: official validation loss | TBD (run pending) | `baseline_8000_seed1337.json` |
-| A5 (Llama-style), 8,000 steps: val loss, fixed windows | TBD (run pending) | `llama_style_8000_seed1337.json` |
-| ablation noise floor: A0 half-range over seeds | TBD (run pending) | `ablation_A0_seed*.json` |
-| scaling fit exponent (val loss vs non-embedding params) | TBD (run pending) | `scale_*.json` |
-| KV cache: decode speed-up, GPU | TBD (run pending) | `bench_generate.json` |
-| bits per byte, GPT-2 BPE vs own 8k BPE | TBD (run pending) vs TBD (run pending) | `llama_style_8000_seed1337.json`, `bpe8k_8000_seed1337.json` |
+| refactored baseline: val loss, notebook-style | 1.679 | `baseline_8000_seed1337.json` |
+| baseline: val loss, fixed 1.6M-token windows | 1.6825 | `baseline_8000_seed1337.json` |
+| baseline: official validation loss | 1.7724 | `baseline_8000_seed1337.json` |
+| A5 (Llama-style), 8,000 steps: val loss, fixed windows | 1.6438 | `llama_style_8000_seed1337.json` |
+| ablation noise floor: A0 half-range over seeds | 0.0019 | `ablation_A0_seed*.json` |
+| scaling fit exponent (val loss vs non-embedding params) | -0.0940 (3 sizes) | `scale_*.json` |
+| KV cache: decode speed-up, GPU | 2.63x (batch 16, prompt 16, MHA (n_kv_head=8)) | `bench_generate.json` |
+| bits per byte, GPT-2 BPE vs own 8k BPE | 0.6204 vs 0.6175 | `llama_style_8000_seed1337.json`, `bpe8k_8000_seed1337.json` |
 <!-- RESULTS:END -->
 
 Full tables, figures and per-seed values: [`docs/RESULTS.md`](docs/RESULTS.md).
