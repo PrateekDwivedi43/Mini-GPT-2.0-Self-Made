@@ -9,7 +9,7 @@ plus a set of controlled experiments:
   flag, with an ablation over seeds and a pre-registered rule for calling a difference real.
 - **KV-cache generation**, tested to give the same logits and token ids as uncached generation, plus a
   speed and memory benchmark.
-- **A scaling study** over three model sizes, plotted against non-embedding parameters.
+- **A scaling study** over four model sizes, plotted against non-embedding parameters.
 - **A byte-level BPE tokenizer** written from scratch and compared with GPT-2's tokenizer by bits per byte.
 
 Every number in this README and in [`docs/RESULTS.md`](docs/RESULTS.md) is read from a JSON file in
@@ -17,9 +17,8 @@ Every number in this README and in [`docs/RESULTS.md`](docs/RESULTS.md) is read 
 the tables and the figures. Runs that have not been executed yet read **TBD (run pending)**. Their exact
 commands are in [`RUNBOOK.md`](RUNBOOK.md).
 
-> **Status.** The baseline reproduction, ablation, KV-cache benchmark, tokenizer comparison and three
-> scaling sizes have results. One planned run, the 6-layer, 384-dim scaling point, is still pending, and
-> the optional runs have not been run.
+> **Status.** All planned runs have results: baseline reproduction, ablation, scaling, KV-cache
+> benchmark and tokenizer comparison. The optional runs have not been run.
 
 ## Results at a glance
 
@@ -78,11 +77,11 @@ clipping at 1.0, fp16 autocast with GradScaler, gradient accumulation, and resum
   otherwise it is *inconclusive*. The rule was fixed before any run ([`docs/DECISIONS.md`](docs/DECISIONS.md)).
   GQA with 2 KV heads also removes 6.2% of the parameters (`results/param_counts.json`), so its effect
   cannot be separated from the lost capacity.
-- **Scaling** ([section 6](docs/RESULTS.md)): (layers, dims) = (2, 128), (4, 256), (8, 512) (a fourth
-  size, (6, 384), is configured but not yet run), all with the A5 architecture, the same data and 8,000 steps. With a 50,257-token vocabulary the
+- **Scaling** ([section 6](docs/RESULTS.md)): (layers, dims) = (2, 128), (4, 256), (6, 384), (8, 512),
+  all with the A5 architecture, the same data and 8,000 steps. With a 50,257-token vocabulary the
   embedding table dominates the total parameter count (6.4M of 6.8M at d=128, from
   `results/param_counts.json`), so loss is plotted against non-embedding parameters. The power-law fit
-  describes three one-epoch runs; it is not a compute-optimal scaling law.
+  describes four one-epoch runs; it is not a compute-optimal scaling law.
 - **KV cache** ([section 5](docs/RESULTS.md)): preallocated per-layer key and value tensors of shape
   `[B, n_kv_head, max_len, head_dim]`, so GQA shrinks the cache by `n_head / n_kv_head`. Generation
   never runs past `block_size`. It stops there, and a longer prompt raises an error.
@@ -164,7 +163,7 @@ RUNBOOK.md          every run, in order, with its status and command
   which can favour the original architecture they were chosen for.
 - **One GPU type.** Speed and memory numbers come from a single GPU type and torch version, and will
   differ on other hardware.
-- **Scaling fit.** Three points from fixed-data, one-epoch runs give a description, not a scaling law.
+- **Scaling fit.** Four points from fixed-data, one-epoch runs give a description, not a scaling law.
 
 ## Credits
 

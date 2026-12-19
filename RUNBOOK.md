@@ -80,7 +80,7 @@ same config and shares its results file, so do not run it twice.
 |---|---|---|---|
 | 5.1 | done (Colab T4) | `python -m minigpt.train --config configs/scale_2x128.yaml` | ~5 min |
 | 5.2 | done (Colab T4) | `python -m minigpt.train --config configs/scale_4x256.yaml` | ~10 min |
-| 5.3 | pending | `python -m minigpt.train --config configs/scale_6x384.yaml` | ~25 min |
+| 5.3 | done (Colab T4) | `python -m minigpt.train --config configs/scale_6x384.yaml` | ~25 min |
 | 5.4 | optional | `python -m minigpt.train --config configs/data_scale_10pct.yaml` | ~45 min |
 | 5.5 | optional | `python -m minigpt.train --config configs/data_scale_30pct.yaml` | ~45 min |
 
