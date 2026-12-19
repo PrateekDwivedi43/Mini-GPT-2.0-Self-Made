@@ -231,7 +231,7 @@ Source: `results/bench_generate_cpu.json` (CPU: Windows-10-10.0.26300-SP0, torch
 
 Least-squares fit over 3 points: val loss = 7.951 x N^(-0.0940), R² (log space) = 0.984, N = non-embedding parameters. Only 3 of 4 sizes have results.
 
-Reading: these are four models trained for one pass over the same 66M tokens with one fixed learning-rate schedule. The fit describes these four points; it is not a compute-optimal scaling law and is not comparable to published scaling exponents. Total parameters are dominated by the 50,257 x d embedding table, which is why the x-axis is non-embedding parameters.
+Reading: these are 3 models trained for one pass over the same 66M tokens with one fixed learning-rate schedule. The fit describes these 3 points; it is not a compute-optimal scaling law and is not comparable to published scaling exponents. Total parameters are dominated by the 50,257 x d embedding table, which is why the x-axis is non-embedding parameters.
 
 Sources: `results/scale_*_8000_seed1337.json`, `results/llama_style_8000_seed1337.json` (8x512), `results/param_counts.json`.
 

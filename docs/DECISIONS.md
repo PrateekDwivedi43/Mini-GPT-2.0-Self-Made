@@ -69,8 +69,9 @@ Choices made where the upgrade brief did not specify behaviour. Newest phase at 
   blocks and scores held-out text. Result in `results/data_stats_tinystories_gpt2.json`: the
   val tail is more predictable than held-out train text (3.657 vs 3.697 nats/token) and than
   every tenth of the train stream, while the official validation split matches train (3.697).
-  This supports "the 2% tail is easier text" as the cause of val < train; the official-val
-  evaluation of the trained GPT is the real test.
+  This is consistent with the 2% tail being easier text. The trained baseline gives train 1.7470,
+  `val.bin` 1.6825 and official val 1.7724; the bigram difference (about 0.04 nats) covers part of
+  the 0.065 train/`val.bin` gap, not all of it.
 
 ## Phase 2: Llama-style components
 

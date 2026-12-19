@@ -9,7 +9,7 @@ plus a set of controlled experiments:
   flag, with an ablation over seeds and a pre-registered rule for calling a difference real.
 - **KV-cache generation**, tested to give the same logits and token ids as uncached generation, plus a
   speed and memory benchmark.
-- **A scaling study** over four model sizes, plotted against non-embedding parameters.
+- **A scaling study** over three model sizes, plotted against non-embedding parameters.
 - **A byte-level BPE tokenizer** written from scratch and compared with GPT-2's tokenizer by bits per byte.
 
 Every number in this README and in [`docs/RESULTS.md`](docs/RESULTS.md) is read from a JSON file in
@@ -17,9 +17,9 @@ Every number in this README and in [`docs/RESULTS.md`](docs/RESULTS.md) is read 
 the tables and the figures. Runs that have not been executed yet read **TBD (run pending)**. Their exact
 commands are in [`RUNBOOK.md`](RUNBOOK.md).
 
-> **Status.** The code, tests and CPU-side results (data pipeline, data statistics, parameter counts,
-> tokenizer) are done. The GPU experiments (baseline reproduction, ablation, scaling, KV-cache benchmark,
-> tokenizer comparison) have not been run yet; the RUNBOOK lists them in order.
+> **Status.** The baseline reproduction, ablation, KV-cache benchmark, tokenizer comparison and three
+> scaling sizes have results. One planned run, the 6-layer, 384-dim scaling point, is still pending, and
+> the optional runs have not been run.
 
 ## Results at a glance
 
@@ -37,8 +37,12 @@ commands are in [`RUNBOOK.md`](RUNBOOK.md).
 | ablation noise floor: A0 half-range over seeds | 0.0019 | `ablation_A0_seed*.json` |
 | scaling fit exponent (val loss vs non-embedding params) | -0.0940 (3 sizes) | `scale_*.json` |
 | KV cache: decode speed-up, GPU | 2.63x (batch 16, prompt 16, MHA (n_kv_head=8)) | `bench_generate.json` |
+| KV cache: decode speed-up, GPU, batch 1 | 0.81x to 1.14x (range over prompt lengths, MHA and GQA) | `bench_generate.json` |
 | bits per byte, GPT-2 BPE vs own 8k BPE | 0.6204 vs 0.6175 | `llama_style_8000_seed1337.json`, `bpe8k_8000_seed1337.json` |
 <!-- RESULTS:END -->
+
+At batch 1 the cache gives little or no speed-up on the GPU: the median time per token is 11 to 15 ms
+both with and without it, consistent with decoding being overhead-bound at that size.
 
 Full tables, figures and per-seed values: [`docs/RESULTS.md`](docs/RESULTS.md).
 
@@ -74,11 +78,11 @@ clipping at 1.0, fp16 autocast with GradScaler, gradient accumulation, and resum
   otherwise it is *inconclusive*. The rule was fixed before any run ([`docs/DECISIONS.md`](docs/DECISIONS.md)).
   GQA with 2 KV heads also removes 6.2% of the parameters (`results/param_counts.json`), so its effect
   cannot be separated from the lost capacity.
-- **Scaling** ([section 6](docs/RESULTS.md)): (layers, dims) = (2, 128), (4, 256), (6, 384), (8, 512),
-  all with the A5 architecture, the same data and 8,000 steps. With a 50,257-token vocabulary the
+- **Scaling** ([section 6](docs/RESULTS.md)): (layers, dims) = (2, 128), (4, 256), (8, 512) (a fourth
+  size, (6, 384), is configured but not yet run), all with the A5 architecture, the same data and 8,000 steps. With a 50,257-token vocabulary the
   embedding table dominates the total parameter count (6.4M of 6.8M at d=128, from
   `results/param_counts.json`), so loss is plotted against non-embedding parameters. The power-law fit
-  describes four one-epoch runs; it is not a compute-optimal scaling law.
+  describes three one-epoch runs; it is not a compute-optimal scaling law.
 - **KV cache** ([section 5](docs/RESULTS.md)): preallocated per-layer key and value tensors of shape
   `[B, n_kv_head, max_len, head_dim]`, so GQA shrinks the cache by `n_head / n_kv_head`. Generation
   never runs past `block_size`. It stops there, and a longer prompt raises an error.
@@ -102,12 +106,15 @@ clipping at 1.0, fp16 autocast with GradScaler, gradient accumulation, and resum
   notebook's printed counts exactly).
 - **The ~30M-parameter comparison was removed.** It compared against an earlier run that changed both the
   model size and the amount of data, so it could not show the effect of either.
-- **Val loss below train loss (1.681 vs 1.733 in the notebook)** is not explained away. A model-free check
+- **Val loss below train loss** (1.681 vs 1.733 in the notebook) also shows up in the refactored
+  baseline: train 1.7470, `val.bin` 1.6825 (both on fixed windows in eval mode) and official validation
+  1.7724 on a full pass (`results/baseline_8000_seed1337.json`). A model-free check
   (`scripts/data_stats.py`) fits a bigram model on half of the train blocks. Its held-out cross-entropy is
   3.657 nats/token on the val slice (the last 2% of the token stream), 3.697 on held-out train text and
-  3.697 on the official validation split (`results/data_stats_tinystories_gpt2.json`). The val slice looks
-  like easier text, but that is evidence, not proof. The trained models are also scored on the official
-  split, and RESULTS section 2 reports train, val and official-val losses side by side.
+  3.697 on the official validation split (`results/data_stats_tinystories_gpt2.json`). This is consistent
+  with the val slice being easier text by about 0.04 nats, which covers part of the 0.065 gap between
+  train and `val.bin`, not all of it. A bigram difference need not carry over one-for-one to the
+  transformer, and the rest of the gap is open.
 
 ## Reproduce
 
@@ -142,7 +149,7 @@ docs/               RESULTS.md (generated), DECISIONS.md, figures/
 notebooks/          colab_runner.ipynb, legacy_gpt.ipynb (the original notebook, with its outputs)
 tokenizers/         bpe8k.json (the trained tokenizer)
 tests/              pytest suite (CPU)
-RUNBOOK.md          every pending run, in order, with its command
+RUNBOOK.md          every run, in order, with its status and command
 ```
 
 ## Limitations
@@ -157,7 +164,7 @@ RUNBOOK.md          every pending run, in order, with its command
   which can favour the original architecture they were chosen for.
 - **One GPU type.** Speed and memory numbers come from a single GPU type and torch version, and will
   differ on other hardware.
-- **Scaling fit.** Four points from fixed-data, one-epoch runs give a description, not a scaling law.
+- **Scaling fit.** Three points from fixed-data, one-epoch runs give a description, not a scaling law.
 
 ## Credits
 

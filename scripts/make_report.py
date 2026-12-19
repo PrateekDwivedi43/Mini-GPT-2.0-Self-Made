@@ -465,8 +465,8 @@ def section_scaling(runs, params):
                    + ("" if fit["n_points"] == 4 else f" Only {fit['n_points']} of 4 sizes have results."))
     else:
         out.append(f"Power-law fit: {TBD} (needs at least two sizes).")
-    out += ["", "Reading: these are four models trained for one pass over the same 66M tokens with one fixed "
-            "learning-rate schedule. The fit describes these four points; it is not a compute-optimal scaling law "
+    out += ["", f"Reading: these are {len(points)} models trained for one pass over the same 66M tokens with one fixed "
+            f"learning-rate schedule. The fit describes these {len(points)} points; it is not a compute-optimal scaling law "
             "and is not comparable to published scaling exponents. Total parameters are dominated by the "
             "50,257 x d embedding table, which is why the x-axis is non-embedding parameters.", "",
             "Sources: `results/scale_*_8000_seed1337.json`, `results/llama_style_8000_seed1337.json` (8x512), "
@@ -568,6 +568,13 @@ def readme_block(res, runs, abl, points, fit):
             sp = f"{k[(m, bb, p, 'cached')]['decode_tokens_per_s'] / k[(m, bb, p, 'uncached')]['decode_tokens_per_s']:.2f}x " \
                  f"(batch {bb}, prompt {p}, {m})"
     rows.append(["KV cache: decode speed-up, GPU", sp, "`bench_generate.json`"])
+    one = TBD
+    if g and not g.get("quick"):
+        ratios = [k[(m, bb, p, "cached")]["decode_tokens_per_s"] / k[(m, bb, p, "uncached")]["decode_tokens_per_s"]
+                  for m, bb, p in cands if bb == 1]
+        if ratios:
+            one = f"{min(ratios):.2f}x to {max(ratios):.2f}x (range over prompt lengths, MHA and GQA)"
+    rows.append(["KV cache: decode speed-up, GPU, batch 1", one, "`bench_generate.json`"])
     tb = runs.get("bpe8k_8000_seed1337")
     rows.append(["bits per byte, GPT-2 BPE vs own 8k BPE",
                  f"{f(get(a, 'metrics', 'val_official', 'bits_per_byte'), 4)} vs {f(get(tb, 'metrics', 'val_official', 'bits_per_byte'), 4)}",

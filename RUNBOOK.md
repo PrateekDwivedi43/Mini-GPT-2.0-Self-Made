@@ -33,7 +33,7 @@ Check: `data/tinystories_gpt2/meta.json` must report `tokens_total = 67701057`,
 
 | # | Status | Command | Estimate |
 |---|---|---|---|
-| 2.1 | pending | `python -m minigpt.train --config configs/baseline.yaml` | ~45 min |
+| 2.1 | done (Colab T4) | `python -m minigpt.train --config configs/baseline.yaml` | ~45 min |
 
 Acceptance: `metrics.final_val_legacy` in `results/baseline_8000_seed1337.json` within 0.05 of 1.681.
 
@@ -46,7 +46,7 @@ python -m minigpt.train --config configs/baseline.yaml --set out_dir=/content/dr
 
 | # | Status | Command | Estimate |
 |---|---|---|---|
-| 2.2 | pending | `python scripts/bench_compile.py --config configs/baseline.yaml` | ~5 min |
+| 2.2 | done (Colab T4) | `python scripts/bench_compile.py --config configs/baseline.yaml` | ~5 min |
 
 ## 3. Ablation (GPU, compressed budget: 3,000 steps)
 
@@ -56,16 +56,16 @@ to keep checkpoints on Drive. `--dry_run` prints each run's parameter counts and
 
 | # | Status | Command | Estimate |
 |---|---|---|---|
-| 3.1 | pending | `python scripts/run_ablation.py --runs A0` (seeds 1337, 2024, 42) | ~16 min x 3 |
-| 3.2 | pending | `python scripts/run_ablation.py --runs A1 A2 A3 A4 A5` (seeds 1337, 2024) | ~16 min x 10 |
-| 3.3 | pending | `python -m minigpt.train --config configs/llama_style.yaml` (A5, 8,000 steps) | ~45 min |
+| 3.1 | done (Colab T4) | `python scripts/run_ablation.py --runs A0` (seeds 1337, 2024, 42) | ~16 min x 3 |
+| 3.2 | done (Colab T4) | `python scripts/run_ablation.py --runs A1 A2 A3 A4 A5` (seeds 1337, 2024) | ~16 min x 10 |
+| 3.3 | done (Colab T4) | `python -m minigpt.train --config configs/llama_style.yaml` (A5, 8,000 steps) | ~45 min |
 | 3.4 | optional | `python scripts/run_ablation.py --runs A6 L1 L2 L3 L4` | ~16 min x 10 |
 
 ## 4. KV-cache benchmark (GPU)
 
 | # | Status | Command | Estimate |
 |---|---|---|---|
-| 4.1 | pending | `python scripts/bench_generate.py` (writes `results/bench_generate.json`) | a few minutes |
+| 4.1 | done (Colab T4) | `python scripts/bench_generate.py` (writes `results/bench_generate.json`) | a few minutes |
 | 4.3 | done (dev machine, CPU, batch 1 only) | `python scripts/bench_generate.py --device cpu --batches 1 --prompts 16 128 --out results/bench_generate_cpu.json` | ~25 min CPU |
 | 4.2 | optional | `python scripts/bench_generate.py --ckpt runs/llama_style_8000_seed1337/final.pt --kv_heads 2 --out results/bench_generate_trained.json` | a few minutes |
 
@@ -78,8 +78,8 @@ same config and shares its results file, so do not run it twice.
 
 | # | Status | Command | Estimate |
 |---|---|---|---|
-| 5.1 | pending | `python -m minigpt.train --config configs/scale_2x128.yaml` | ~5 min |
-| 5.2 | pending | `python -m minigpt.train --config configs/scale_4x256.yaml` | ~10 min |
+| 5.1 | done (Colab T4) | `python -m minigpt.train --config configs/scale_2x128.yaml` | ~5 min |
+| 5.2 | done (Colab T4) | `python -m minigpt.train --config configs/scale_4x256.yaml` | ~10 min |
 | 5.3 | pending | `python -m minigpt.train --config configs/scale_6x384.yaml` | ~25 min |
 | 5.4 | optional | `python -m minigpt.train --config configs/data_scale_10pct.yaml` | ~45 min |
 | 5.5 | optional | `python -m minigpt.train --config configs/data_scale_30pct.yaml` | ~45 min |
@@ -92,7 +92,7 @@ Parameter counts (no GPU needed): `python scripts/param_counts.py` (done; `resul
 |---|---|---|---|
 | 6.1 | done (dev machine, CPU: 36.7 s training) | `python scripts/train_tokenizer.py --vocab_size 8192 --n_stories 120000 --out tokenizers/bpe8k.json` | < 15 min CPU (target) |
 | 6.2 | done (dev machine, CPU: 234 s) | `python scripts/prepare_data.py --tokenizer tokenizers/bpe8k.json --out_dir data/tinystories_bpe8k` | CPU, all cores |
-| 6.3 | pending | `python -m minigpt.train --config configs/bpe8k.yaml` (GPU) | ~40 min |
+| 6.3 | done (Colab T4) | `python -m minigpt.train --config configs/bpe8k.yaml` (GPU) | ~40 min |
 
 ## 7. Report (after any run)
 
