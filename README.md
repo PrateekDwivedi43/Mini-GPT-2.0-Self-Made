@@ -35,7 +35,7 @@ commands are in [`RUNBOOK.md`](RUNBOOK.md).
 | baseline: official validation loss | 1.7724 | `baseline_8000_seed1337.json` |
 | A5 (Llama-style), 8,000 steps: val loss, fixed windows | 1.6438 | `llama_style_8000_seed1337.json` |
 | ablation noise floor: A0 half-range over seeds | 0.0019 | `ablation_A0_seed*.json` |
-| scaling fit exponent (val loss vs non-embedding params) | -0.0940 (3 sizes) | `scale_*.json` |
+| scaling fit exponent (val loss vs non-embedding params) | -0.0950 (4 sizes) | `scale_*.json` |
 | KV cache: decode speed-up, GPU | 2.63x (batch 16, prompt 16, MHA (n_kv_head=8)) | `bench_generate.json` |
 | KV cache: decode speed-up, GPU, batch 1 | 0.81x to 1.14x (range over prompt lengths, MHA and GQA) | `bench_generate.json` |
 | bits per byte, GPT-2 BPE vs own 8k BPE | 0.6204 vs 0.6175 | `llama_style_8000_seed1337.json`, `bpe8k_8000_seed1337.json` |

@@ -4,7 +4,7 @@
 
 ## Run status
 
-22 of 23 required result files exist. Pending runs are listed with their commands in `RUNBOOK.md`.
+23 of 23 required result files exist. Pending runs are listed with their commands in `RUNBOOK.md`.
 
 | result file (results/*.json) | status |
 | --- | --- |
@@ -25,7 +25,7 @@
 | llama_style_8000_seed1337 | done |
 | scale_2x128_8000_seed1337 | done |
 | scale_4x256_8000_seed1337 | done |
-| scale_6x384_8000_seed1337 | pending |
+| scale_6x384_8000_seed1337 | done |
 | bpe8k_8000_seed1337 | done |
 | bench_generate | done |
 | bench_compile | done |
@@ -226,12 +226,12 @@ Source: `results/bench_generate_cpu.json` (CPU: Windows-10-10.0.26300-SP0, torch
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2 | 128 | 2/1 | 6.80M | 0.37M | 2.4163 | 2.4945 | 16.8 | 65,008 | 5,726.4 |
 | 4 | 256 | 4/1 | 15.69M | 2.82M | 1.9124 | 1.9976 | 24.1 | 45,401 | 6,176.1 |
-| 6 | 384 | 6/1 | 28.45M | 9.15M | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) | TBD (run pending) |
+| 6 | 384 | 6/1 | 28.45M | 9.15M | 1.7430 | 1.8314 | 34.7 | 31,451 | 6,882.6 |
 | 8 | 512 | 8/2 | 47.89M | 22.16M | 1.6438 | 1.7341 | 49.7 | 21,973 | 7,909.0 |
 
-Least-squares fit over 3 points: val loss = 7.951 x N^(-0.0940), R² (log space) = 0.984, N = non-embedding parameters. Only 3 of 4 sizes have results.
+Least-squares fit over 4 points: val loss = 8.049 x N^(-0.0950), R² (log space) = 0.985, N = non-embedding parameters.
 
-Reading: these are 3 models trained for one pass over the same 66M tokens with one fixed learning-rate schedule. The fit describes these 3 points; it is not a compute-optimal scaling law and is not comparable to published scaling exponents. Total parameters are dominated by the 50,257 x d embedding table, which is why the x-axis is non-embedding parameters.
+Reading: these are 4 models trained for one pass over the same 66M tokens with one fixed learning-rate schedule. The fit describes these 4 points; it is not a compute-optimal scaling law and is not comparable to published scaling exponents. Total parameters are dominated by the 50,257 x d embedding table, which is why the x-axis is non-embedding parameters.
 
 Sources: `results/scale_*_8000_seed1337.json`, `results/llama_style_8000_seed1337.json` (8x512), `results/param_counts.json`.
 
